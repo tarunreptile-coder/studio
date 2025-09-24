@@ -6,6 +6,7 @@ const RagSourceSchema = z.object({
   metadata: z.record(z.any()),
   link: z.string(),
   matchCount: z.number().optional(),
+  content: z.string().optional(),
 });
 
 const RagResponseSchema = z.object({
