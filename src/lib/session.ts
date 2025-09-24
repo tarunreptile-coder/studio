@@ -7,7 +7,7 @@ export function getOrCreateSessionId(): string {
     return `server-side-id-${Date.now()}`;
   }
 
-  const SESSION_ID_KEY = 'juris_mind_session_id';
+  const SESSION_ID_KEY = 'the_bmj_session_id';
   let sessionId = localStorage.getItem(SESSION_ID_KEY);
 
   if (!sessionId) {
