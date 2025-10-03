@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -107,7 +108,7 @@ const SearchDrawer = ({
                       <Card className="mt-4 bg-gray-800 border-gray-700">
                       <CardHeader className="p-3">
                         <CardTitle className="text-sm text-white">
-                          Search results found in {msg.sources.length} document{msg.sources.length > 1 ? 's' : ''}
+                          {msg.sources.length} document{msg.sources.length > 1 ? 's' : ''} found
                         </CardTitle>
                       </CardHeader>
                       <CardContent className="p-3">
@@ -117,7 +118,7 @@ const SearchDrawer = ({
                               <div className="flex items-start gap-2">
                                 <FileText className="h-4 w-4 mt-0.5 text-gray-400 flex-shrink-0" />
                                 <div className="flex-grow overflow-hidden">
-                                  <p className="font-mono text-gray-400 truncate">
+                                  <p className="font-mono text-gray-400 break-words">
                                     {source.metadata?.['x-amz-bedrock-kb-source-uri'] || 'Unknown source'}
                                   </p>
                                   <a 
@@ -294,3 +295,5 @@ export default function Home() {
     </div>
   );
 }
+
+    
