@@ -1,3 +1,4 @@
+
 'use server';
 
 import { z } from 'zod';
@@ -28,7 +29,7 @@ export async function searchRag(
   const body = {
     sessionId: sessionId,
     prompt: prompt,
-    knowledgeBaseIds: ['PKOYDVX0TU'],
+    knowledgeBaseIds: ['MRVBEQ2VOI'],
   };
 
   try {
