@@ -104,7 +104,9 @@ const SearchDrawer = ({
                   {msg.sources && msg.sources.length > 0 && (
                      <Card className="mt-4 bg-gray-800 border-gray-700">
                      <CardHeader className="p-3">
-                       <CardTitle className="text-sm text-white">Sources</CardTitle>
+                       <CardTitle className="text-sm text-white">
+                         Search results found in {msg.sources.length} document{msg.sources.length > 1 ? 's' : ''}
+                       </CardTitle>
                      </CardHeader>
                      <CardContent className="p-3">
                        <div className="space-y-2">
@@ -179,15 +181,6 @@ export default function Home() {
     setSessionId(getOrCreateSessionId());
   }, []);
 
-  const mapChatData = (chatData: any[]) => {
-    return chatData.map((item: any, index: number) => ({
-      id: `${item.type}-${index}`,
-      type: item.type === 'human' ? 'user' : 'assistant',
-      content: item.message,
-      timestamp: new Date(),
-    }));
-  };
-
   const handleAIQuery = async () => {
     if (!searchQuery.trim() || !sessionId) return;
   
@@ -203,75 +196,23 @@ export default function Home() {
     setSearchQuery("");
   
     try {
-      const requestBody = {
-        sessionId: sessionId,
-        prompt: searchQuery,
-        knowledgeBaseIds: [
-          "PKOYDVX0TU"
-        ],
-      };
-      
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 90000);
-  
-      const response = await fetch("https://n63lvu2frh7tchqi5taofnrwai0iszkt.lambda-url.us-east-1.on.aws/", {
-        method: "POST",
-        headers: {   
-              "Content-Type": "application/json" 
-            },
-        body: JSON.stringify(requestBody),
-        signal: controller.signal,
-      });
-      
-      clearTimeout(timeoutId);
-  
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
-      }
-      
-      const data = await response.json();
+      const data = await searchRag(searchQuery, sessionId);
       setResults(data);
       
       let assistantContent = data.generatedText;
-      let assistantSources = data.sources;
-  
-      if (assistantContent.trim() === '') {
-        assistantContent = `Here are some matching results for '${searchQuery}'`;
-      } else {
-        assistantSources = data.sources.map((source: any) => {
-          if (source.link && source.metadata && source.metadata['x-amz-bedrock-kb-document-page-number']) {
-            const pageNumber = source.metadata['x-amz-bedrock-kb-document-page-number'];
-            const updatedLink = `${source.link}#page=${pageNumber}`;
-            return { ...source, originalLink: source.link, link: updatedLink };
-          }
-        
-          if (source.link) {
-            const url = new URL(source.link);
-            const filenameWithExtension = url.pathname.substring(url.pathname.lastIndexOf('/') + 1);
-            const filename = filenameWithExtension.replace(/\.(txt|html|pdf)$/i, '');
-            const localLink = `/blog/${filename}`;
-            const highlightText = source.content
-            return { ...source, originalLink: source.link, link: localLink, highlightText: highlightText };
-          }
-        
-          return source;
-        });
+      if (!assistantContent || assistantContent.trim() === '') {
+        assistantContent = `I found some results for '${searchQuery}', but couldn't generate a summary. Please see the sources below.`;
       }
   
-      const newHistory = data.conversationHistory ? mapChatData(data.conversationHistory) : [];
-      if (newHistory.length > 0) newHistory.pop(); 
-      
       const assistantMessage = {
         id: (Date.now() + 1).toString(),
         type: "assistant",
         content: assistantContent,
         timestamp: new Date(),
-        sources: assistantSources,
+        sources: data.sources || [],
       };
 
-      const finalHistory = newHistory.length > 0 ? newHistory : [userMessage];
-      setChatMessages([...finalHistory, assistantMessage]);
+      setChatMessages((prev) => [...prev, assistantMessage]);
       
     } catch (error) {
       console.error("Error handling AI query:", error);
