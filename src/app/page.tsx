@@ -13,6 +13,7 @@ import { MarkdownRenderer } from "@/components/markdown-renderer";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import Image from "next/image";
 import { Journal, journals } from "@/lib/journals";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 const AppHeader = ({ onSearchClick }: { onSearchClick: () => void }) => (
   <header className="bg-primary text-primary-foreground">
@@ -72,7 +73,7 @@ const SearchDrawer = ({
             <X className="h-5 w-5" />
           </Button>
         </header>
-        <div className="p-6 flex-grow flex flex-col gap-4">
+        <div className="p-6 flex-grow flex flex-col gap-4 overflow-hidden">
           <form onSubmit={(e) => { e.preventDefault(); handleSearch(); }} className="flex flex-col gap-4">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
@@ -96,56 +97,58 @@ const SearchDrawer = ({
               )}
             </Button>
           </form>
-          <div className="flex-grow overflow-y-auto space-y-4 -mr-6 pr-6">
-            {chatMessages.map((msg, index) => (
-              <div key={index} className={`flex ${msg.type === 'user' ? 'justify-end' : 'justify-start'}`}>
-                <div className={`p-3 rounded-lg max-w-sm ${msg.type === 'user' ? 'bg-primary text-primary-foreground' : 'bg-gray-700 text-white'}`}>
-                  <MarkdownRenderer content={msg.content} />
-                  {msg.sources && msg.sources.length > 0 && (
-                     <Card className="mt-4 bg-gray-800 border-gray-700">
-                     <CardHeader className="p-3">
-                       <CardTitle className="text-sm text-white">
-                         Search results found in {msg.sources.length} document{msg.sources.length > 1 ? 's' : ''}
-                       </CardTitle>
-                     </CardHeader>
-                     <CardContent className="p-3">
-                       <div className="space-y-2">
-                         {msg.sources.map((source: any, idx: number) => (
-                           <div key={idx} className="p-2 border border-gray-600 rounded-lg bg-gray-700 hover:bg-gray-600 transition-colors text-xs">
-                             <div className="flex items-start gap-2">
-                               <FileText className="h-4 w-4 mt-0.5 text-gray-400 flex-shrink-0" />
-                               <div className="flex-grow overflow-hidden">
-                                 <p className="font-mono text-gray-400 truncate">
-                                   {source.metadata?.['x-amz-bedrock-kb-source-uri'] || 'Unknown source'}
-                                 </p>
-                                 <a 
-                                   href={source.link} 
-                                   target="_blank" 
-                                   rel="noopener noreferrer" 
-                                   className="font-medium text-blue-400 hover:underline"
-                                 >
-                                   View Document
-                                 </a>
-                                 {source.highlightText && <p className="text-gray-300 mt-1 italic line-clamp-2">...{source.highlightText}...</p>}
-                               </div>
-                             </div>
-                           </div>
-                         ))}
-                       </div>
-                     </CardContent>
-                   </Card>
-                  )}
+          <ScrollArea className="flex-grow -mr-6 pr-6">
+            <div className="space-y-4">
+              {chatMessages.map((msg, index) => (
+                <div key={index} className={`flex ${msg.type === 'user' ? 'justify-end' : 'justify-start'}`}>
+                  <div className={`p-3 rounded-lg max-w-sm ${msg.type === 'user' ? 'bg-primary text-primary-foreground' : 'bg-gray-700 text-white'}`}>
+                    <MarkdownRenderer content={msg.content} />
+                    {msg.sources && msg.sources.length > 0 && (
+                      <Card className="mt-4 bg-gray-800 border-gray-700">
+                      <CardHeader className="p-3">
+                        <CardTitle className="text-sm text-white">
+                          Search results found in {msg.sources.length} document{msg.sources.length > 1 ? 's' : ''}
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent className="p-3">
+                        <div className="space-y-2">
+                          {msg.sources.map((source: any, idx: number) => (
+                            <div key={idx} className="p-2 border border-gray-600 rounded-lg bg-gray-700 hover:bg-gray-600 transition-colors text-xs">
+                              <div className="flex items-start gap-2">
+                                <FileText className="h-4 w-4 mt-0.5 text-gray-400 flex-shrink-0" />
+                                <div className="flex-grow overflow-hidden">
+                                  <p className="font-mono text-gray-400 truncate">
+                                    {source.metadata?.['x-amz-bedrock-kb-source-uri'] || 'Unknown source'}
+                                  </p>
+                                  <a 
+                                    href={source.link} 
+                                    target="_blank" 
+                                    rel="noopener noreferrer" 
+                                    className="font-medium text-blue-400 hover:underline"
+                                  >
+                                    View Document
+                                  </a>
+                                  {source.highlightText && <p className="text-gray-300 mt-1 italic line-clamp-2">...{source.highlightText}...</p>}
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </CardContent>
+                    </Card>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
-             {isLoading && chatMessages.length > 0 && chatMessages[chatMessages.length - 1].type === 'user' && (
-                <div className="flex justify-start">
-                    <div className="p-3 rounded-lg max-w-sm bg-gray-700 text-white">
-                        <Loader2 className="h-5 w-5 animate-spin" />
-                    </div>
-                </div>
-             )}
-          </div>
+              ))}
+              {isLoading && chatMessages.length > 0 && chatMessages[chatMessages.length - 1].type === 'user' && (
+                  <div className="flex justify-start">
+                      <div className="p-3 rounded-lg max-w-sm bg-gray-700 text-white">
+                          <Loader2 className="h-5 w-5 animate-spin" />
+                      </div>
+                  </div>
+              )}
+            </div>
+          </ScrollArea>
         </div>
       </div>
     </SheetContent>
