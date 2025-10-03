@@ -185,25 +185,42 @@ export default function Home() {
     setSessionId(getOrCreateSessionId());
   }, []);
 
-  const handleAIQuery = async () => {
+  const handleAIQuery = async (isRetry = false) => {
     if (!searchQuery.trim() || !sessionId) return;
   
-    const userMessage = {
-      id: Date.now().toString(),
-      type: "user",
-      content: searchQuery,
-      timestamp: new Date(),
-    };
+    if (!isRetry) {
+      const userMessage = {
+        id: Date.now().toString(),
+        type: "user",
+        content: searchQuery,
+        timestamp: new Date(),
+      };
+      setChatMessages((prev) => [...prev, userMessage]);
+    }
   
-    setChatMessages((prev) => [...prev, userMessage]);
     setIsLoading(true);
-    setSearchQuery("");
+    if (!isRetry) {
+      setSearchQuery("");
+    }
   
     try {
-      const data = await searchRag(searchQuery, sessionId);
+      let currentSessionId = sessionId;
+      if (isRetry) {
+        const newSessionId = getOrCreateSessionId(true);
+        setSessionId(newSessionId);
+        currentSessionId = newSessionId;
+      }
+
+      const data = await searchRag(searchQuery, currentSessionId);
       setResults(data);
       
       let assistantContent = data.generatedText;
+
+      if (assistantContent.trim() === "Sorry, I am unable to assist you with this request." && !isRetry) {
+        handleAIQuery(true);
+        return;
+      }
+      
       if (!assistantContent || assistantContent.trim() === '') {
         assistantContent = `I found some results for '${searchQuery}', but couldn't generate a summary. Please see the sources below.`;
       }
@@ -250,7 +267,7 @@ export default function Home() {
         onClose={() => setSearchDrawerOpen(false)}
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
-        handleSearch={handleAIQuery}
+        handleSearch={() => handleAIQuery()}
         isLoading={isLoading}
         chatMessages={chatMessages}
         setChatMessages={setChatMessages}
@@ -295,3 +312,5 @@ export default function Home() {
     </div>
   );
 }
+
+    

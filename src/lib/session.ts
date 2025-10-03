@@ -1,4 +1,4 @@
-export function getOrCreateSessionId(): string {
+export function getOrCreateSessionId(forceNew: boolean = false): string {
   // This function should only be called on the client side.
   if (typeof window === 'undefined') {
     // Return a placeholder or throw an error if called on the server.
@@ -10,7 +10,7 @@ export function getOrCreateSessionId(): string {
   const SESSION_ID_KEY = 'the_bmj_session_id';
   let sessionId = localStorage.getItem(SESSION_ID_KEY);
 
-  if (!sessionId) {
+  if (!sessionId || forceNew) {
     // Use crypto.randomUUID() for a robust, unique ID.
     sessionId = crypto.randomUUID();
     localStorage.setItem(SESSION_ID_KEY, sessionId);
@@ -18,3 +18,5 @@ export function getOrCreateSessionId(): string {
 
   return sessionId;
 }
+
+    
